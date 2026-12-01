@@ -1,0 +1,221 @@
+[
+  {
+    "name": "Bunny Love",
+    "src": "assets/frames/bunny-love.svg",
+    "count": 2,
+    "slots": [
+      [
+        112,
+        190,
+        496,
+        420
+      ],
+      [
+        112,
+        790,
+        496,
+        420
+      ]
+    ]
+  },
+  {
+    "name": "Cosmic Kitty",
+    "src": "assets/frames/cosmic-kitty.svg",
+    "count": 2,
+    "slots": [
+      [
+        112,
+        190,
+        496,
+        420
+      ],
+      [
+        112,
+        790,
+        496,
+        420
+      ]
+    ]
+  },
+  {
+    "name": "Cherry Picnic",
+    "src": "assets/frames/cherry-picnic.svg",
+    "count": 2,
+    "slots": [
+      [
+        112,
+        190,
+        496,
+        420
+      ],
+      [
+        112,
+        790,
+        496,
+        420
+      ]
+    ]
+  },
+  {
+    "name": "Starry Pals",
+    "src": "assets/frames/starry-pals.svg",
+    "count": 3,
+    "slots": [
+      [
+        112,
+        145,
+        496,
+        330
+      ],
+      [
+        112,
+        565,
+        496,
+        330
+      ],
+      [
+        112,
+        985,
+        496,
+        330
+      ]
+    ]
+  },
+  {
+    "name": "Rockstar Puppy",
+    "src": "assets/frames/rockstar-puppy.svg",
+    "count": 3,
+    "slots": [
+      [
+        112,
+        145,
+        496,
+        330
+      ],
+      [
+        112,
+        565,
+        496,
+        330
+      ],
+      [
+        112,
+        985,
+        496,
+        330
+      ]
+    ]
+  },
+  {
+    "name": "Cloud Nine",
+    "src": "assets/frames/cloud-nine.svg",
+    "count": 3,
+    "slots": [
+      [
+        112,
+        145,
+        496,
+        330
+      ],
+      [
+        112,
+        565,
+        496,
+        330
+      ],
+      [
+        112,
+        985,
+        496,
+        330
+      ]
+    ]
+  },
+  {
+    "name": "Berry Bear",
+    "src": "assets/frames/berry-bear.svg",
+    "count": 3,
+    "slots": [
+      [
+        112,
+        145,
+        496,
+        330
+      ],
+      [
+        112,
+        565,
+        496,
+        330
+      ],
+      [
+        112,
+        985,
+        496,
+        330
+      ]
+    ]
+  },
+  {
+    "name": "Flower Garden",
+    "src": "assets/frames/flower-garden.svg",
+    "count": 4,
+    "slots": [
+      [
+        112,
+        115,
+        496,
+        270
+      ],
+      [
+        112,
+        450,
+        496,
+        270
+      ],
+      [
+        112,
+        785,
+        496,
+        270
+      ],
+      [
+        112,
+        1120,
+        496,
+        270
+      ]
+    ]
+  },
+  {
+    "name": "Sweet Treat",
+    "src": "assets/frames/sweet-treat.svg",
+    "count": 4,
+    "slots": [
+      [
+        112,
+        115,
+        496,
+        270
+      ],
+      [
+        112,
+        450,
+        496,
+        270
+      ],
+      [
+        112,
+        785,
+        496,
+        270
+      ],
+      [
+        112,
+        1120,
+        496,
+        270
+      ]
+    ]
+  }
+]
