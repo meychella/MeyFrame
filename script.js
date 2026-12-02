@@ -40,7 +40,6 @@ let frames = [];
 let frameImages = [];
 let watermarkImg = null;
 let animating = false;
-let frameFilter = "all";
 
 const camera = $("#camera");
 const canvas = $("#resultCanvas");
@@ -102,15 +101,27 @@ function addDynamicStyles() {
     .unused-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;border:1px solid #f1dce5}
     .result-stage canvas{max-height:66vh}
     .download-note{line-height:1.5}
-    .frame-filter-row{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
-    .frame-filter-row button{border:1px solid #f1dce5;background:#fff;border-radius:999px;padding:8px 12px;color:#98758a;font-size:11px;font-weight:900}
-    .frame-filter-row button.active{background:#c77d9d;border-color:#c77d9d;color:#fff}
-    .timer-control{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;color:#98758a;font-size:12px;font-weight:900}
-    .timer-control select{border:1px solid #f1dce5;border-radius:12px;background:#fff;padding:8px 12px;color:#75445d;font:700 12px Nunito,sans-serif}
-    .color-swatch{display:flex;align-items:center;gap:7px;border:1px solid #f1dce5;background:#fff;border-radius:999px;padding:7px 10px;color:#98758a;font-size:10px;font-weight:900}
-    .color-swatch.active{border-color:#c77d9d;background:#fff0f5;color:#75445d}
-    .color-preview{display:block;width:17px;height:17px;border-radius:50%;border:1px solid #00000012;flex:none}
     @media(max-width:700px){.capture-choice{gap:8px}.capture-choice button{min-width:84px;padding:13px 17px}.queue-item{grid-template-columns:48px 1fr}.queue-item .queue-actions{grid-column:1/-1;justify-content:flex-start}.queue-item img{width:48px}.unused-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  `;
+  style.textContent += `
+    .device-mode-switch,.camera-orientation-switch{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 13px}
+    .device-mode-switch{padding:10px;background:#fff7f8;border:1px solid #f1dce5;border-radius:16px}
+    .device-mode-switch span,.orientation-label{font-size:11px;font-weight:900;color:#98758a;margin-right:4px}
+    .device-mode-switch button,.camera-orientation-switch button{border:1px solid #f1dce5;background:#fff;border-radius:999px;padding:8px 13px;color:#98758a;font-size:11px;font-weight:900}
+    .device-mode-switch button.active,.camera-orientation-switch button.active{background:#c77d9d;color:white;border-color:#c77d9d}
+    .camera-orientation-switch{margin:13px 0 0}
+    .camera-view{transition:aspect-ratio .25s ease;max-width:100%;margin-left:auto;margin-right:auto}
+    .camera-view.orientation-portrait{aspect-ratio:3/4;max-width:min(100%,390px)}
+    .camera-view.orientation-landscape{aspect-ratio:4/3;width:100%}
+    .camera-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);transform-origin:center}
+    .camera-view.rotated video{width:100%;height:100%;object-fit:contain;transform:rotate(90deg) scaleX(-1)}
+    body.device-mobile .studio-grid{grid-template-columns:1fr;max-width:620px}
+    body.device-mobile .steps-card{order:2}body.device-mobile .camera-card{order:1}body.device-mobile .review-card{order:3;grid-column:auto}
+    body.device-mobile .camera-view{max-width:min(100%,420px)}
+    body.device-laptop .studio-grid{grid-template-columns:190px minmax(300px,1fr) 240px;max-width:1400px}
+    body.device-laptop .camera-card{min-width:0}
+    body.device-laptop .photo-queue{grid-template-columns:1fr}
+    @media(max-width:700px){body.device-laptop .studio-grid{grid-template-columns:1fr}body.device-laptop .steps-card{order:2}body.device-laptop .camera-card{order:1}body.device-laptop .review-card{order:3}}
   `;
   document.head.appendChild(style);
 }
@@ -141,33 +152,13 @@ function setCaptureCount(count) {
 
 function currentFrame() { return frames[activeFrame]; }
 function selectedPhotos() { return selectedIndices.map(i=>({index:i,src:photos[i]})).filter(p=>p.src); }
-function renderFrameFilters() {
-  let row = $("#frameFilters");
-  if (!row) {
-    row = document.createElement("div");
-    row.id = "frameFilters";
-    row.className = "frame-filter-row";
-    $("#frameGrid").before(row);
-  }
-  row.innerHTML = "";
-  [["all","Semua"],["2","2 foto"],["3","3 foto"],["4","4 foto"]].forEach(([value,label]) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = label;
-    button.classList.toggle("active", frameFilter === value);
-    button.addEventListener("click", () => { frameFilter = value; renderFrames(); });
-    row.appendChild(button);
-  });
-}
 
 function renderFrames() {
-  renderFrameFilters();
   const grid = $("#frameGrid");
   grid.innerHTML = "";
-  const visibleFrames = frames.filter(f => frameFilter === "all" || String(f.count) === frameFilter);
-  $("#frameCount").textContent = `${visibleFrames.length} styles`;
-  $("#frameHelp").textContent = "Pilih frame berdasarkan jumlah slot foto. Foto yang tidak dipakai tetap bisa disimpan satu per satu.";
-  visibleFrames.forEach(f => {
+  $("#frameCount").textContent = `${frames.length} styles`;
+  $("#frameHelp").textContent = "Pilih salah satu dari 10 frame buatan MEYFRAME atau template polos dengan warna pilihanmu.";
+  frames.forEach(f => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "frame-option" + (f.index===activeFrame ? " active" : "");
@@ -267,29 +258,62 @@ async function countDown(){
   el.textContent="SMILE!";await delay(450);el.classList.remove("show");el.textContent="";
 }
 function captureFrame(){
-  const c=document.createElement("canvas"),vw=camera.videoWidth||1280,vh=camera.videoHeight||960;
-  c.width=1280;c.height=960;const x=c.getContext("2d");x.translate(c.width,0);x.scale(-1,1);
-  const scale=Math.max(c.width/vw,c.height/vh),w=vw*scale,h=vh*scale;
-  x.drawImage(camera,(c.width-w)/2,(c.height-h)/2,w,h);return c.toDataURL("image/jpeg",.96);
+  const vw=camera.videoWidth||1280,vh=camera.videoHeight||960;
+  const rotated=cameraRotation===90;
+  const outW=rotated?960:1280,outH=rotated?1280:960;
+  const c=document.createElement("canvas");c.width=outW;c.height=outH;
+  const x=c.getContext("2d");
+  x.save();x.translate(outW/2,outH/2);if(rotated)x.rotate(Math.PI/2);x.scale(-1,1);
+  const sourceW=rotated?vh:vw,sourceH=rotated?vw:vh;
+  const scale=Math.max(outW/sourceW,outH/sourceH),w=sourceW*scale,h=sourceH*scale;
+  x.drawImage(camera,-w/2,-h/2,w,h);x.restore();
+  return c.toDataURL("image/jpeg",.96);
 }
 async function captureAll(){
   if(!stream||isCapturing)return;isCapturing=true;$("#captureAll").disabled=true;
-  const targets = retakeIndex === null
-    ? photos.map((photo,index) => photo ? -1 : index).filter(index => index >= 0)
-    : [retakeIndex];
+  const targets=retakeIndex===null?photos.map((p,i)=>p?-1:i).filter(i=>i>=0):[retakeIndex];
   if(!targets.length){isCapturing=false;$("#captureAll").disabled=false;$("#cameraStatus").textContent="Semua foto sudah diambil. Gunakan Retake untuk mengulang foto tertentu ♡";return;}
   for(let position=0;position<targets.length;position++){
-    const i=targets[position];
-    if(!stream)break;
+    const i=targets[position];if(!stream)break;
     $("#cameraStatus").textContent=`Foto ${i+1} dari ${captureCount}: siapkan pose terbaikmu ♡`;
-    await countDown();if(!stream)break;
-    photos[i]=captureFrame();renderQueue();await drawResult();
+    await countDown();if(!stream)break;photos[i]=captureFrame();renderQueue();await drawResult();
     if(position<targets.length-1)await delay(700);
   }
   retakeIndex=null;isCapturing=false;$("#captureAll").disabled=!stream;$("#captureAll").textContent="Take photos ♡";
-  const done=photos.every(Boolean);
-  $("#cameraStatus").textContent=done?"Semua jepretan siap! Pilih foto favoritmu untuk template ♡":"Foto berhasil diambil. Tekan Take photos lagi untuk melanjutkan.";
+  const done=photos.every(Boolean);$("#cameraStatus").textContent=done?"Semua jepretan siap! Pilih foto favoritmu untuk template ♡":"Foto berhasil diambil. Tekan Take photos lagi untuk melanjutkan.";
   renderQueue();$("#continueEdit").disabled=!photos.some(Boolean);
+}
+
+function addDeviceAndCameraControls(){
+  const cameraCard=$(".camera-card");
+  const mode=document.createElement("div");mode.className="device-mode-switch";mode.id="deviceModeSwitch";
+  mode.innerHTML=`<span>LAYOUT</span><button type="button" data-mode="auto" class="active">Auto</button><button type="button" data-mode="mobile">Mobile</button><button type="button" data-mode="laptop">Laptop</button>`;
+  cameraCard.insertBefore(mode,cameraCard.firstChild);
+  mode.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>setDeviceView(btn.dataset.mode)));
+  const view=document.createElement("div");view.className="camera-orientation-switch";view.id="cameraOrientationSwitch";
+  view.innerHTML=`<span class="orientation-label">CAMERA VIEW</span><button type="button" data-orientation="portrait" class="active">▯ Portrait</button><button type="button" data-orientation="landscape">▭ Landscape</button><button type="button" id="rotateCamera">⟳ Rotate 90°</button>`;
+  const cameraView=$(".camera-view");cameraView.insertAdjacentElement("afterend",view);
+  view.querySelectorAll('[data-orientation]').forEach(btn=>btn.addEventListener("click",()=>setCameraOrientation(btn.dataset.orientation)));
+  $("#rotateCamera").addEventListener("click",()=>{cameraRotation=(cameraRotation+90)%180;applyCameraOrientation();});
+  applyCameraOrientation();
+}
+function setDeviceView(mode){
+  deviceView=mode;document.body.classList.remove("device-mobile","device-laptop");
+  if(mode!=="auto")document.body.classList.add(`device-${mode}`);
+  $$("#deviceModeSwitch button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  if(mode==="auto")document.body.classList.toggle("device-mobile",window.matchMedia("(max-width: 700px)").matches);
+}
+function setCameraOrientation(orientation){
+  cameraRotation=orientation==="landscape"?0:90;
+  applyCameraOrientation();
+}
+function applyCameraOrientation(){
+  const view=$(".camera-view");if(!view)return;
+  const landscape=cameraRotation===0;
+  view.classList.toggle("orientation-landscape",landscape);view.classList.toggle("orientation-portrait",!landscape);
+  view.classList.toggle("rotated",!landscape);
+  $$("#cameraOrientationSwitch [data-orientation]").forEach(b=>b.classList.toggle("active",(b.dataset.orientation==="landscape")===landscape));
+  const rotate=$("#rotateCamera");if(rotate)rotate.textContent=landscape?"⟳ Rotate to Portrait":"⟳ Rotate to Landscape";
 }
 
 function addTimerControl(){
@@ -427,7 +451,7 @@ $("#menuBtn").addEventListener("click",()=>$(".topbar").classList.toggle("open")
 window.addEventListener("beforeunload",()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
 
 async function init(){
-  try{await loadFrames();addDynamicStyles();addCaptureChoices();addTimerControl();setupFilters();setupPalette();
+  try{await loadFrames();addDynamicStyles();addCaptureChoices();addDeviceAndCameraControls();addTimerControl();setupFilters();setupPalette();
     photos=Array(6).fill(null);selectedIndices=[];activeFrame=frames.findIndex(f=>f.count===3);
     $("#layoutLabel").textContent="6 CAPTURE SLOTS";
     $("#plainColorTools").hidden=true;renderFrames();renderQueue();updateDownloadButtons(false);
